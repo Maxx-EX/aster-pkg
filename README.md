@@ -42,6 +42,22 @@ cp build/helloapp.asp $ASTER_OS/build/apps/    # 或直接拷进 AFS 的 /apps/
 make img                                       # 重做镜像，启动后 apps 就能看到
 ```
 
+## 打补丁（.aup 完整流程）
+
+```sh
+# 1. 本机 EX3（前 12 字节就是包头要绑的指纹）
+cat /proc/ex3          # 真机；QEMU 看启动日志里的 [ASTER-SIGN] EX3
+# 2. 打补丁
+python3 tools/pkgtool.py aup build/p1.aup --payload build/aedit.asp \
+    --ver 0x0101 --build 8 --ex3 $(cat /proc/ex3)
+# 3. 系统内先验后装
+aup p1.aup             # 魔数 / 长度 / CRC32 / EX3，四项全过才交给 update
+```
+
+`examples/patch-0.9.5-p1.aup` 是真实样例：16352 字节包体、CRC32 `a5453616`、
+绑 `5994491FACE50680CF53DC00`，`pkgtool inspect` 与系统内 `aup` 结论一致。
+规范见 [`spec/AUP1.md`](spec/AUP1.md)。
+
 ## 校验（给 CI）
 
 ```sh
