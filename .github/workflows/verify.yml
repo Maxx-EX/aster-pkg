@@ -1,0 +1,20 @@
+name: verify
+on: [push, pull_request]
+jobs:
+  packages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 校验三种示例包（魔数/偏移/长度/CRC32）
+        run: |
+          set -e
+          for f in examples/*.asp examples/*.ase examples/*.aup; do
+            echo "== $f"
+            python3 tools/pkgtool.py verify "$f"
+          done
+      - name: 重新打包并与已提交的逐字节比对
+        run: |
+          set -e
+          python3 tools/pkgtool.py ase hello-app 1.0.0 sys "模板应用打成软件包" /tmp/re.ase --payload spec/ASPA.md
+          cmp /tmp/re.ase examples/hello.ase
+          echo "复现一致"

@@ -7,7 +7,7 @@ ASTER=${ASTER:-../aster-os}
 
 mkdir -p build
 ${CROSS}gcc -O2 -ffreestanding -fno-stack-protector -nostdlib -Wall -Wextra \
-  -I"$ASTER/libc/include" main.c -o build/$NAME.o
+  -I"${SDK:-../../sdk/include}" -I"$ASTER/libc/include" main.c -o build/$NAME.o
 ${CROSS}ld -T "$ASTER/libc/aster_user.ld" -z max-page-size=0x1000 \
   -o build/$NAME.elf build/$NAME.o "$ASTER/build/libc/start.o" "$ASTER/build/libc/libasterlibc.a"
 python3 ../tools/pkgtool.py asp build/$NAME.elf build/$NAME.asp --title "hello-app"
