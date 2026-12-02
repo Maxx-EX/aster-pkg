@@ -29,6 +29,7 @@
 #define AST_WIN_CLOSE 1074
 #define AST_WIN_TEXT 1075
 #define AST_WIN_TEXT_CLEAR 1076
+#define AST_WIN_TEXT_RGB 1077
 
 #define AST_COL_BG 0x14161a
 #define AST_COL_CARD 0x1c1f25
@@ -89,6 +90,11 @@ static inline void ast_win_text(int x, int y, const char *s) {
 }
 
 static inline void ast_win_text_clear(void) { ast_sys1(AST_WIN_TEXT_CLEAR, 0); }
+
+/* 彩色文本：同一套字体，rgb 为 0xRRGGBB；语法高亮、状态色都靠它 */
+static inline void ast_win_text_rgb(int x, int y, const char *s, unsigned int rgb) {
+    ast_sys4(AST_WIN_TEXT_RGB, x, y, (long)s, (long)rgb);
+}
 
 static inline void ast_win_present(void) { ast_sys3(AST_WIN_PRESENT, 0, 0, 0); }
 
