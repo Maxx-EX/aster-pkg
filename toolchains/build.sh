@@ -12,6 +12,9 @@
 #   CROSS   交叉前缀（默认 aarch64-linux-gnu-）
 #   OUT     输出目录（默认 build）
 set -e
+# rustup 装的 cargo/rustc 不在非登录 shell 的 PATH 里，这里兜一下
+PATH="$PATH:$HOME/.cargo/bin"
+export PATH
 LANG_KIND=${1:-c}
 SRC=${2:-main.c}
 NAME=${3:-demo}
