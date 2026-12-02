@@ -5,6 +5,7 @@
 #   ./build.sh cpp  main.cpp  demo     # C++（需要 aarch64-linux-gnu-g++）
 #   ./build.sh rust main.rs   demo     # Rust（no_std，rustc 目标 aarch64-unknown-none）
 #   ./build.sh asm  main.s    demo     # 汇编（aarch64-linux-gnu-as）
+#   ./build.sh xn   main.xn   demo     # 星语（自研语言，编译器 tools/xingc.py）
 #
 # 环境变量：
 #   ASTER   aster-os 仓库路径（默认 ../aster-os）
@@ -54,8 +55,13 @@ case "$LANG_KIND" in
   asm)
     ${CROSS}as -I"$SDK" "$SRC" -o "$OUT/$NAME.o"
     ;;
+  xn)
+    # 星语（Xing）：自研语言，源码 .xn → AArch64 汇编 → 和 C 同一套 CRT/链接脚本
+    python3 "$ASTER/tools/xingc.py" "$SRC" -o "$OUT/$NAME.asp" --title "$NAME"
+    exit 0
+    ;;
   *)
-    echo "未知语言：$LANG_KIND（c / cpp / rust / asm）"; exit 2;;
+    echo "未知语言：$LANG_KIND（c / cpp / rust / asm / xn）"; exit 2;;
 esac
 
 ${CROSS}ld -T "$LD" -z max-page-size=0x1000 -o "$OUT/$NAME.elf" "$CRT" "$OUT/$NAME.o" "$LIBC"
